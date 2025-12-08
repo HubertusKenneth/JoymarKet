@@ -101,7 +101,28 @@ public class UserHandler {
     }
 
     public static boolean login(String email, String password) {
-        try {
+//        try {
+//            String query = "SELECT * FROM users WHERE email = ? AND password = ?";
+//            PreparedStatement ps = Database.getConnection().prepareStatement(query);
+//            ps.setString(1, email);
+//            ps.setString(2, password);
+//            ResultSet rs = ps.executeQuery();
+//
+//            if (rs.next()) {
+//                Users.id = rs.getString("userID");
+//                Users.fullName = rs.getString("fullName");
+//                Users.email = rs.getString("email");
+//                Users.role = rs.getString("role");
+//                return true;
+//            }
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//
+//        return false;
+//    }
+    	try {
             String query = "SELECT * FROM users WHERE email = ? AND password = ?";
             PreparedStatement ps = Database.getConnection().prepareStatement(query);
             ps.setString(1, email);
@@ -109,17 +130,21 @@ public class UserHandler {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
+                // Store session data in the static utility class
                 Users.id = rs.getString("userID");
                 Users.fullName = rs.getString("fullName");
                 Users.email = rs.getString("email");
                 Users.role = rs.getString("role");
-                return true;
+                
+                // Return TRUE to signal successful login and that Users is populated
+                return true; 
             }
 
         } catch (Exception e) {
             e.printStackTrace();
         }
 
+        // Return FALSE if login failed or exception occurred
         return false;
     }
 }

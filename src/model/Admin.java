@@ -7,4 +7,14 @@ public class Admin extends User {
         super(idUser, fullName, email, password, phone, address, "Admin");
         this.emergencyContact = emergencyContact;
     }
+
+	public String getEmergencyContact() {
+		return emergencyContact;
+	}
+
+	public void setEmergencyContact(String emergencyContact) {
+		this.emergencyContact = emergencyContact;
+	}
+    
+    
 }

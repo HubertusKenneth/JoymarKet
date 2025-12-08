@@ -7,6 +7,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
+import utils.Users;
 
 public class LoginView {
 
@@ -52,36 +53,60 @@ public class LoginView {
             passError.setText("");
         };
 
+//        loginBtn.setOnAction(e -> {
+//            clearErrors.run();
+//
+//            boolean valid = true;
+//            String email = emailField.getText().trim();
+//            String password = passField.getText().trim();
+//
+//            if (email.isEmpty()) {
+//                emailError.setText("Email must be filled.");
+//                valid = false;
+//            }
+//
+//            if (password.isEmpty()) {
+//                passError.setText("Password must be filled.");
+//                valid = false;
+//            }
+//
+//            if (!valid) {
+//                return;
+//            }
+//
+//            boolean success = UserHandler.login(email, password);
+//
+//            if (success) {
+//                new CustomerDashboardView(stage);
+//            } else {
+//                passError.setText("Incorrect email or password.");
+//            }
+//        });
         loginBtn.setOnAction(e -> {
             clearErrors.run();
-
             boolean valid = true;
             String email = emailField.getText().trim();
             String password = passField.getText().trim();
 
-            if (email.isEmpty()) {
-                emailError.setText("Email must be filled.");
-                valid = false;
-            }
-
-            if (password.isEmpty()) {
-                passError.setText("Password must be filled.");
-                valid = false;
-            }
-
             if (!valid) {
                 return;
             }
-
-            boolean success = UserHandler.login(email, password);
+            boolean success = UserHandler.login(email, password); 
 
             if (success) {
-                new CustomerDashboardView(stage);
+                String role = Users.role;  
+                if ("Admin".equals(role)) {
+                   new AdminDashboardView(stage); 
+                } else if ("Customer".equals(role)) {
+                    new CustomerDashboardView(stage);
+                } else {
+                    System.err.println("Error: Unknown role encountered: " + role);
+                    new LoginView(stage); 
+                }
             } else {
                 passError.setText("Incorrect email or password.");
             }
         });
-
         registerBtn.setOnAction(e -> {
             new RegisterView(stage);
         });
