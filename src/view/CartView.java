@@ -1,0 +1,154 @@
+package view;
+
+import controller.CartItemHandler;
+import controller.ProductHandler;
+import controller.OrderHandler;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+import model.CartItem;
+import model.Product;
+import utils.Users;
+
+public class CartView {
+	private BorderPane root;
+	private TableView<CartItem> table;
+	private ObservableList<CartItem> cartList;
+
+	public CartView() {
+		root = new BorderPane();
+		root.setPadding(new Insets(12));
+
+		Label title = new Label("Your Cart");
+		title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
+
+		table = new TableView<>();
+		TableColumn<CartItem, String> productIdCol = new TableColumn<>("Product ID");
+		productIdCol
+				.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getIdProduct()));
+		TableColumn<CartItem, String> productNameCol = new TableColumn<>("Product Name");
+		productNameCol.setCellValueFactory(d -> {
+			Product p = ProductHandler.getProduct(d.getValue().getIdProduct());
+			return new javafx.beans.property.SimpleStringProperty(p == null ? "-" : p.getName());
+		});
+		TableColumn<CartItem, Number> countCol = new TableColumn<>("Quantity");
+		countCol.setCellValueFactory(d -> new javafx.beans.property.SimpleIntegerProperty(d.getValue().getCount()));
+
+		table.getColumns().addAll(productIdCol, productNameCol, countCol);
+
+		cartList = FXCollections.observableArrayList(CartItemHandler.getCartItems(Users.id));
+		table.setItems(cartList);
+
+		HBox controls = new HBox(8);
+		controls.setAlignment(Pos.CENTER_LEFT);
+		TextField qtyField = new TextField();
+		qtyField.setPromptText("New quantity");
+		Button editBtn = new Button("Edit");
+		Button delBtn = new Button("Remove");
+
+		controls.getChildren().addAll(new Label("Qty:"), qtyField, editBtn, delBtn);
+
+		editBtn.setOnAction(e -> {
+			CartItem sel = table.getSelectionModel().getSelectedItem();
+			if (sel == null) {
+				info("Select an item first.");
+				return;
+			}
+
+			String input = qtyField.getText().trim();
+			if (input.isEmpty()) {
+				info("Quantity must be filled.");
+				return;
+			}
+
+			int qty;
+			try {
+				qty = Integer.parseInt(input);
+			} catch (NumberFormatException ex) {
+				info("Quantity must be numeric.");
+				return;
+			}
+
+			if (qty < 1) {
+				info("Quantity must be at least 1.");
+				return;
+			}
+
+			Product prod = ProductHandler.getProduct(sel.getIdProduct());
+			if (prod == null) {
+				info("Product not found.");
+				return;
+			}
+
+			if (qty > prod.getStock()) {
+				info("Quantity cannot exceed available stock.");
+				return;
+			}
+
+			String res = CartItemHandler.editCartItem(Users.id, sel.getIdProduct(), qty);
+			if ("SUCCESS".equals(res)) {
+				info("Cart updated.");
+				refreshCart();
+			} else
+				info(res);
+		});
+
+		delBtn.setOnAction(e -> {
+			CartItem sel = table.getSelectionModel().getSelectedItem();
+			if (sel == null) {
+				info("Select an item first.");
+				return;
+			}
+			String res = CartItemHandler.deleteCartItem(Users.id, sel.getIdProduct());
+			if ("SUCCESS".equals(res)) {
+				info("Item removed.");
+				refreshCart();
+			} else
+				info(res);
+		});
+
+		HBox checkoutBox = new HBox(8);
+		checkoutBox.setAlignment(Pos.CENTER_LEFT);
+		TextField promoField = new TextField();
+		promoField.setPromptText("Enter promo code (optional)");
+		Button checkoutBtn = new Button("Checkout");
+		checkoutBox.getChildren().addAll(new Label("Promo Code:"), promoField, checkoutBtn);
+
+		checkoutBtn.setOnAction(e -> {
+			String promoCode = promoField.getText().trim();
+			String result = OrderHandler.checkout(Users.id, promoCode);
+
+			if ("SUCCESS".equals(result)) {
+				info("Checkout successful!");
+				refreshCart();
+			} else {
+				info(result);
+			}
+		});
+
+		VBox bottomBox = new VBox(8, controls, checkoutBox);
+		root.setBottom(bottomBox);
+
+		VBox centerBox = new VBox(8, title, table);
+		root.setCenter(centerBox);
+	}
+
+	public Node getView() {
+		return root;
+	}
+
+	private void refreshCart() {
+		cartList.setAll(CartItemHandler.getCartItems(Users.id));
+	}
+
+	private void info(String msg) {
+		Alert a = new Alert(Alert.AlertType.INFORMATION);
+		a.setHeaderText(null);
+		a.setContentText(msg);
+		a.showAndWait();
+	}
+}
