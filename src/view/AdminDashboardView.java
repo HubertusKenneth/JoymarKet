@@ -1,7 +1,7 @@
 package view;
 
 import utils.Users;
-import javafx.	geometry.Insets;
+import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -11,16 +11,13 @@ import javafx.stage.Stage;
 public class AdminDashboardView {
 
     public AdminDashboardView(Stage stage) {
-        Label header = new Label("Welcome, " + Users.fullName + " (ID: " + Users.id + ")");
+        Label header = new Label("Welcome, " + Users.getInstance().getFullName());
         header.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #333;");
 
         Button logoutBtn = new Button("Logout");
-        logoutBtn.setStyle("-fx-background-color: #A9A9A9; -fx-text-fill: white; -fx-font-weight: bold;"); 
-        
         logoutBtn.setOnAction(e -> {
-
-            System.out.println("Admin " +  Users.fullName + " logging out.");
-            new LoginView(stage); 
+            System.out.println("Admin " + Users.getInstance().getFullName() + " logging out.");
+            new LoginView(stage);
         });
 
         Region spacer = new Region();
@@ -29,13 +26,13 @@ public class AdminDashboardView {
         HBox topBar = new HBox(20);
         topBar.getChildren().addAll(header, spacer, logoutBtn);
         topBar.setAlignment(Pos.CENTER_LEFT);
-        topBar.setPadding(new Insets(15, 10, 15, 10)); 
-        topBar.setStyle("-fx-background-color: #F0F0F0;"); 
-        
+        topBar.setPadding(new Insets(12)); 
+        topBar.setStyle("-fx-background-color: #F0F0F0;");
+
         TabPane tabPane = new TabPane();
         tabPane.setStyle("-fx-background-color: white;");
 
-        Tab productTab = new Tab("Product");
+        Tab productTab = new Tab("Products");
         productTab.setClosable(false);
 
         StackPane productContainer = new StackPane();
@@ -53,7 +50,7 @@ public class AdminDashboardView {
 
         StackPane orderContainer = new StackPane();
         orderTab.setContent(orderContainer);
-        
+
         orderTab.setOnSelectionChanged(e -> {
             if (orderTab.isSelected()) {
                 orderContainer.getChildren().clear();
@@ -61,14 +58,27 @@ public class AdminDashboardView {
             }
         });
 
-        tabPane.getTabs().addAll(productTab, orderTab);
+        Tab courierTab = new Tab("Courier");
+        courierTab.setClosable(false);
+
+        StackPane courierContainer = new StackPane();
+        courierTab.setContent(courierContainer);
+
+        courierTab.setOnSelectionChanged(e -> {
+            if (courierTab.isSelected()) {
+                courierContainer.getChildren().clear();
+                courierContainer.getChildren().add(new CourierView().getView());
+            }
+        });
+
+        tabPane.getTabs().addAll(productTab, orderTab, courierTab);
 
         BorderPane root = new BorderPane();
         root.setTop(topBar);
         root.setCenter(tabPane);
 
-        stage.setScene(new Scene(root, 1000, 700)); 
-        stage.setTitle("JoymarKet - ADMIN Dashboard");
+        stage.setScene(new Scene(root, 1000, 700));
+        stage.setTitle("JoymarKet - Admin Dashboard");
         stage.show();
     }
 }

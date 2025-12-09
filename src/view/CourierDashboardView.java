@@ -11,19 +11,17 @@ import javafx.stage.Stage;
 public class CourierDashboardView {
 
     public CourierDashboardView(Stage stage) {
-        Label header = new Label("Welcome, " + Users.fullName + " (ID: " + Users.id + ")");
+        Label header = new Label("Welcome, " + Users.getInstance().getFullName());
         header.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #333;");
 
         Button logoutBtn = new Button("Logout");
-        logoutBtn.setStyle("-fx-background-color: #A9A9A9; -fx-text-fill: white; -fx-font-weight: bold;"); 
+//        logoutBtn.setStyle("-fx-background-color: #A9A9A9; -fx-text-fill: white; -fx-font-weight: bold;"); 
         
         logoutBtn.setOnAction(e -> {
-            Users.id = null;
-            Users.fullName = null;
-            Users.email = null;
-            Users.role = null;
-            new LoginView(stage); 
+            Users.getInstance().clear();
+            new LoginView(stage);
         });
+
 
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
@@ -57,7 +55,7 @@ public class CourierDashboardView {
         root.setCenter(tabPane);
 
         stage.setScene(new Scene(root, 1000, 700)); 
-        stage.setTitle("JoymarKet - COURIER Dashboard");
+        stage.setTitle("JoymarKet - Courier Dashboard");
         stage.show();
     }
 }

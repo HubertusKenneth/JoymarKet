@@ -80,7 +80,7 @@ public class ProductView {
 				return;
 			}
 
-			String result = CartItemHandler.createCartItem(Users.id, selected.getIdProduct(), qty);
+			String result = CartItemHandler.createCartItem(Users.getInstance().getId(), selected.getIdProduct(), qty);
 			if ("SUCCESS".equals(result)) {
 				info("Product added to cart.");
 				qtyField.clear();

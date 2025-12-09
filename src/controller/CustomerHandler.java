@@ -5,7 +5,7 @@ import java.sql.*;
 
 public class CustomerHandler {
 
-    public static String topUp(String customerID, String amountStr) {
+    public static String topUp(String idCustomer, String amountStr) {
         if (amountStr.isEmpty()) {
             return "Amount must be filled";
         }
@@ -21,10 +21,10 @@ public class CustomerHandler {
         }
 
         try {
-            String query = "UPDATE customers SET balance = balance + ? WHERE customerID = ?";
+            String query = "UPDATE customers SET balance = balance + ? WHERE idCustomer = ?";
             PreparedStatement ps = Database.getConnection().prepareStatement(query);
             ps.setDouble(1, amount);
-            ps.setString(2, customerID);
+            ps.setString(2, idCustomer);
             ps.executeUpdate();
             return "SUCCESS";
         } catch (Exception e) {
@@ -51,7 +51,7 @@ public class CustomerHandler {
         }
 
         try {
-            String query = "UPDATE users SET fullName=?, phone=?, address=? WHERE userID=?";
+            String query = "UPDATE users SET fullName=?, phone=?, address=? WHERE idUser=?";
             PreparedStatement ps = Database.getConnection().prepareStatement(query);
             ps.setString(1, name);
             ps.setString(2, phone);
@@ -65,11 +65,11 @@ public class CustomerHandler {
         }
     }
 
-    public static double getBalance(String customerID) {
+    public static double getBalance(String idCustomer) {
         try {
-            String query = "SELECT balance FROM customers WHERE customerID = ?";
+            String query = "SELECT balance FROM customers WHERE idCustomer = ?";
             PreparedStatement ps = Database.getConnection().prepareStatement(query);
-            ps.setString(1, customerID);
+            ps.setString(1, idCustomer);
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {

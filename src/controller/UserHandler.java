@@ -7,13 +7,13 @@ import java.sql.*;
 public class UserHandler {
 
     private static String generateCustomerId() {
-        String query = "SELECT userID FROM users WHERE userID LIKE 'C%' ORDER BY userID DESC LIMIT 1";
+        String query = "SELECT idUser FROM users WHERE idUser LIKE 'C%' ORDER BY idUser DESC LIMIT 1";
         try {
             PreparedStatement ps = Database.getConnection().prepareStatement(query);
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                String lastId = rs.getString("userID");
+                String lastId = rs.getString("idUser");
                 int num = Integer.parseInt(lastId.substring(1)) + 1;
                 return String.format("C%03d", num);
             }
@@ -101,27 +101,6 @@ public class UserHandler {
     }
 
     public static boolean login(String email, String password) {
-//        try {
-//            String query = "SELECT * FROM users WHERE email = ? AND password = ?";
-//            PreparedStatement ps = Database.getConnection().prepareStatement(query);
-//            ps.setString(1, email);
-//            ps.setString(2, password);
-//            ResultSet rs = ps.executeQuery();
-//
-//            if (rs.next()) {
-//                Users.id = rs.getString("userID");
-//                Users.fullName = rs.getString("fullName");
-//                Users.email = rs.getString("email");
-//                Users.role = rs.getString("role");
-//                return true;
-//            }
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//        }
-//
-//        return false;
-//    }
     	try {
             String query = "SELECT * FROM users WHERE email = ? AND password = ?";
             PreparedStatement ps = Database.getConnection().prepareStatement(query);
@@ -130,16 +109,19 @@ public class UserHandler {
             ResultSet rs = ps.executeQuery();
 
             if (rs.next()) {
-                // Store session data in the static utility class
-                Users.id = rs.getString("userID");
-                Users.fullName = rs.getString("fullName");
-                Users.email = rs.getString("email");
-                Users.role = rs.getString("role");
-                Users.phone = rs.getString("phone"); 
-                Users.address = rs.getString("address");
-                // Return TRUE to signal successful login and that Users is populated
-                return true; 
+
+                Users user = Users.getInstance();
+
+                user.setId(rs.getString("idUser"));
+                user.setFullName(rs.getString("fullName"));
+                user.setEmail(rs.getString("email"));
+                user.setRole(rs.getString("role"));
+                user.setPhone(rs.getString("phone"));
+                user.setAddress(rs.getString("address"));
+
+                return true;
             }
+
 
         } catch (Exception e) {
             e.printStackTrace();

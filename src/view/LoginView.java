@@ -53,35 +53,6 @@ public class LoginView {
             passError.setText("");
         };
 
-//        loginBtn.setOnAction(e -> {
-//            clearErrors.run();
-//
-//            boolean valid = true;
-//            String email = emailField.getText().trim();
-//            String password = passField.getText().trim();
-//
-//            if (email.isEmpty()) {
-//                emailError.setText("Email must be filled.");
-//                valid = false;
-//            }
-//
-//            if (password.isEmpty()) {
-//                passError.setText("Password must be filled.");
-//                valid = false;
-//            }
-//
-//            if (!valid) {
-//                return;
-//            }
-//
-//            boolean success = UserHandler.login(email, password);
-//
-//            if (success) {
-//                new CustomerDashboardView(stage);
-//            } else {
-//                passError.setText("Incorrect email or password.");
-//            }
-//        });
         loginBtn.setOnAction(e -> {
             clearErrors.run();
             boolean valid = true;
@@ -94,7 +65,7 @@ public class LoginView {
             boolean success = UserHandler.login(email, password); 
 
             if (success) {
-                String role = Users.role;  
+                String role = Users.getInstance().getRole();  
                 if ("Admin".equals(role)) {
                    new AdminDashboardView(stage); 
                 } else if ("Customer".equals(role)) {

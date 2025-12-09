@@ -40,11 +40,11 @@ public class TopUpView {
 
             String amountStr = amountField.getText().trim();
 
-            String result = CustomerHandler.topUp(Users.id, amountStr);
+            String result = CustomerHandler.topUp(Users.getInstance().getId(), amountStr);
 
             if ("SUCCESS".equals(result)) {
             	
-                balanceLabel.setText("Balance: Rp " + CustomerHandler.getBalance(Users.id));
+                balanceLabel.setText("Balance: Rp " + CustomerHandler.getBalance(Users.getInstance().getId()));
 
                 new Alert(Alert.AlertType.INFORMATION, "Top Up Success.").show();
             } else {

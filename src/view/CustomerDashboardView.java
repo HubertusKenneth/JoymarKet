@@ -11,63 +11,72 @@ import utils.Users;
 
 public class CustomerDashboardView {
 
-	public CustomerDashboardView(Stage stage) {
+    public CustomerDashboardView(Stage stage) {
 
-		Label header = new Label("Welcome, " + Users.fullName + " (ID: " + Users.id + ")");
-		header.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+        Label header = new Label("Welcome, " + Users.getInstance().getFullName());
+        header.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
-		Label balance = new Label("Balance: Rp " + CustomerHandler.getBalance(Users.id));
-		balance.setStyle("-fx-font-size: 16px; -fx-text-fill: #006400;");
+        Label balance = new Label("My Balance: Rp " + CustomerHandler.getBalance(Users.getInstance().getId()));
+        balance.setStyle("-fx-font-size: 16px; -fx-text-fill: #006400;");
 
-		Button logoutBtn = new Button("Logout");
-		logoutBtn.setOnAction(e -> {
-			Users.id = null;
-			Users.fullName = null;
-			Users.email = null;
-			Users.role = null;
-			Users.balance = 0;
-			new LoginView(stage);
-		});
+        Button logoutBtn = new Button("Logout");
+        logoutBtn.setOnAction(e -> {
+            Users.getInstance().clear();
+            new LoginView(stage);
+        });
 
-		Region spacer = new Region();
-		HBox.setHgrow(spacer, Priority.ALWAYS);
 
-		HBox topBar = new HBox(20);
-		topBar.getChildren().addAll(header, balance, spacer, logoutBtn);
-		topBar.setAlignment(Pos.CENTER_LEFT);
-		topBar.setPadding(new Insets(10));
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
 
-		TabPane tabPane = new TabPane();
+        HBox topBar = new HBox(20);
+        topBar.getChildren().addAll(header, balance, spacer, logoutBtn);
+        topBar.setAlignment(Pos.CENTER_LEFT);
+        topBar.setPadding(new Insets(10));
 
-		Tab cartTab = new Tab("Cart");
-		cartTab.setClosable(false);
+        TabPane tabPane = new TabPane();
 
-		StackPane cartContainer = new StackPane();
-		cartTab.setContent(cartContainer);
+        Tab productTab = new Tab("Products");
+        productTab.setClosable(false);
 
-		cartTab.setOnSelectionChanged(e -> {
-			if (cartTab.isSelected()) {
-				cartContainer.getChildren().setAll(new CartView().getView());
-			}
-		});
+        StackPane productContainer = new StackPane();
+        productTab.setContent(productContainer);
 
-		Tab topupTab = new Tab("Top Up Balance");
-		topupTab.setClosable(false);
+        productTab.setOnSelectionChanged(e -> {
+            if (productTab.isSelected()) {
+                productContainer.getChildren().setAll(new ProductView().getView());
+            }
+        });
 
-		StackPane topupContainer = new StackPane();
-		topupTab.setContent(topupContainer);
+        Tab cartTab = new Tab("My Cart");
+        cartTab.setClosable(false);
 
-		topupTab.setOnSelectionChanged(e -> {
-			if (topupTab.isSelected()) {
-				topupContainer.getChildren().clear();
-				topupContainer.getChildren().add(new TopUpView(stage, balance).getView());
-			}
-		});
+        StackPane cartContainer = new StackPane();
+        cartTab.setContent(cartContainer);
 
-		Tab profileTab = new Tab("Edit Profile");
-		profileTab.setClosable(false);
-		
-		StackPane profileContainer = new StackPane();
+        cartTab.setOnSelectionChanged(e -> {
+            if (cartTab.isSelected()) {
+                cartContainer.getChildren().setAll(new CartView().getView());
+            }
+        });
+
+        Tab topupTab = new Tab("Top Up Balance");
+        topupTab.setClosable(false);
+
+        StackPane topupContainer = new StackPane();
+        topupTab.setContent(topupContainer);
+
+        topupTab.setOnSelectionChanged(e -> {
+            if (topupTab.isSelected()) {
+                topupContainer.getChildren().clear();
+                topupContainer.getChildren().add(new TopUpView(stage, balance).getView());
+            }
+        });
+
+        Tab profileTab = new Tab("Edit Profile");
+        profileTab.setClosable(false);
+
+        StackPane profileContainer = new StackPane();
         profileTab.setContent(profileContainer);
 
         profileTab.setOnSelectionChanged(e -> {
@@ -77,26 +86,19 @@ public class CustomerDashboardView {
             }
         });
 
-		Tab productTab = new Tab("Products");
-		productTab.setClosable(false);
+        tabPane.getTabs().addAll(
+                productTab,
+                cartTab,
+                topupTab,
+                profileTab
+        );
 
-		StackPane productContainer = new StackPane();
-		productTab.setContent(productContainer);
+        BorderPane root = new BorderPane();
+        root.setTop(topBar);
+        root.setCenter(tabPane);
 
-		productTab.setOnSelectionChanged(e -> {
-			if (productTab.isSelected()) {
-				productContainer.getChildren().setAll(new ProductView().getView());
-			}
-		});
-
-		tabPane.getTabs().addAll(cartTab, topupTab, profileTab, productTab);
-
-		BorderPane root = new BorderPane();
-		root.setTop(topBar);
-		root.setCenter(tabPane);
-
-		stage.setScene(new Scene(root, 900, 600));
-		stage.setTitle("JoymarKet - Customer Dashboard");
-		stage.show();
-	}
+        stage.setScene(new Scene(root, 900, 600));
+        stage.setTitle("JoymarKet - Customer Dashboard");
+        stage.show();
+    }
 }

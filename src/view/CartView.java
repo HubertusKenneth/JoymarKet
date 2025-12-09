@@ -2,6 +2,7 @@ package view;
 
 import controller.CartItemHandler;
 import controller.ProductHandler;
+import controller.PromoHandler;
 import controller.OrderHandler;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -12,6 +13,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import model.CartItem;
 import model.Product;
+import model.Promo;
 import utils.Users;
 
 public class CartView {
@@ -40,7 +42,7 @@ public class CartView {
 
 		table.getColumns().addAll(productIdCol, productNameCol, countCol);
 
-		cartList = FXCollections.observableArrayList(CartItemHandler.getCartItems(Users.id));
+		cartList = FXCollections.observableArrayList(CartItemHandler.getCartItems(Users.getInstance().getId()));
 		table.setItems(cartList);
 
 		HBox controls = new HBox(8);
@@ -89,7 +91,7 @@ public class CartView {
 				return;
 			}
 
-			String res = CartItemHandler.editCartItem(Users.id, sel.getIdProduct(), qty);
+			String res = CartItemHandler.editCartItem(Users.getInstance().getId(), sel.getIdProduct(), qty);
 			if ("SUCCESS".equals(res)) {
 				info("Cart updated.");
 				refreshCart();
@@ -103,7 +105,7 @@ public class CartView {
 				info("Select an item first.");
 				return;
 			}
-			String res = CartItemHandler.deleteCartItem(Users.id, sel.getIdProduct());
+			String res = CartItemHandler.deleteCartItem(Users.getInstance().getId(), sel.getIdProduct());
 			if ("SUCCESS".equals(res)) {
 				info("Item removed.");
 				refreshCart();
@@ -119,16 +121,30 @@ public class CartView {
 		checkoutBox.getChildren().addAll(new Label("Promo Code:"), promoField, checkoutBtn);
 
 		checkoutBtn.setOnAction(e -> {
-			String promoCode = promoField.getText().trim();
-			String result = OrderHandler.checkout(Users.id, promoCode);
+		    String promoCode = promoField.getText().trim();
 
-			if ("SUCCESS".equals(result)) {
-				info("Checkout successful!");
-				refreshCart();
-			} else {
-				info(result);
-			}
+		    if (!promoCode.isEmpty()) {
+		        Promo promo = PromoHandler.getPromo(promoCode);
+
+		        if (promo == null) {
+		            info("Invalid Promo Code!");
+		            return;
+		        }
+
+		        info("Promo Applied: " + promo.getHeadline() + 
+		             " (" + promo.getDiscountPercentage() + "% OFF)");
+		    }
+
+		    String result = OrderHandler.checkout(Users.getInstance().getId(), promoCode);
+
+		    if ("SUCCESS".equals(result)) {
+		        info("Checkout successful!");
+		        refreshCart();
+		    } else {
+		        info(result);
+		    }
 		});
+
 
 		VBox bottomBox = new VBox(8, controls, checkoutBox);
 		root.setBottom(bottomBox);
@@ -142,7 +158,7 @@ public class CartView {
 	}
 
 	private void refreshCart() {
-		cartList.setAll(CartItemHandler.getCartItems(Users.id));
+		cartList.setAll(CartItemHandler.getCartItems(Users.getInstance().getId()));
 	}
 
 	private void info(String msg) {

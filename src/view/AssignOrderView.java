@@ -1,5 +1,3 @@
-// File: view/AssignOrderView.java (FINAL IMPLEMENTATION)
-
 package view;
 
 import controller.CourierHandler;
@@ -104,7 +102,7 @@ public class AssignOrderView {
         courierComboBox.getItems().clear();
         if (availableCouriers != null) {
             for (Courier c : availableCouriers) {
-                courierComboBox.getItems().add(c.getFullName() + " (" + c.getuserID() + ")"); 
+                courierComboBox.getItems().add(c.getFullName() + " (" + c.getUserID() + ")"); 
             }
         }
     }

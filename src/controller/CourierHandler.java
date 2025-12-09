@@ -9,7 +9,7 @@ public class CourierHandler {
 	public static ArrayList<Courier> getAllCouriers() { // Method getAllCouriers() dari diagram
         ArrayList<Courier> courierList = new ArrayList<>();
         String query = "SELECT u.*, c.vehicleType, c.vehiclePlate " +
-                "FROM users u JOIN couriers c ON u.userID = c.userID " +
+                "FROM users u JOIN couriers c ON u.idUser = c.idUser " +
                 "WHERE u.role = 'Courier'";
 
         try (Connection conn = Database.getConnection();
@@ -18,7 +18,7 @@ public class CourierHandler {
 
             while (rs.next()) {
             	Courier courier = new Courier(
-                        rs.getString("userID"),
+                        rs.getString("idUser"),
                         rs.getString("fullName"),
                         rs.getString("email"),
                         rs.getString("password"),
@@ -36,7 +36,7 @@ public class CourierHandler {
     }
 	
 	public Courier getCourier(String idCourier) {
-        String query = "SELECT * FROM couriers WHERE userID = ?";
+        String query = "SELECT * FROM couriers WHERE idUser = ?";
         
         try (Connection conn = Database.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -46,7 +46,7 @@ public class CourierHandler {
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
                     return new Courier(
-                        rs.getString("userID"),
+                        rs.getString("idUser"),
                         rs.getString("fullName"),
                         rs.getString("email"),
                         rs.getString("password"),

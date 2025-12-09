@@ -1,7 +1,7 @@
 package model;
 
 public class User {
-    protected String userID;
+    protected String idUser;
     protected String fullName;
     protected String email;
     protected String password;
@@ -9,8 +9,8 @@ public class User {
     protected String address;
     protected String role;
 
-    public User(String userID, String fullName, String email, String password, String phone, String address, String role) {
-        this.userID = userID;
+    public User(String idUser, String fullName, String email, String password, String phone, String address, String role) {
+        this.idUser = idUser;
         this.fullName = fullName;
         this.email = email;
         this.password = password;
@@ -19,7 +19,7 @@ public class User {
         this.role = role;
     }
 
-    public String getuserID() {
-        return userID;
+    public String getUserID() {
+        return idUser;
     }
 }

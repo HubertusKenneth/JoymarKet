@@ -58,7 +58,7 @@ public class OrderHandler {
 
 	public static List<OrderHeader> getCustomerOrders(String idCustomer) {
 		List<OrderHeader> orders = new ArrayList<>();
-		String query = "SELECT * FROM orderheader WHERE userID = ?";
+		String query = "SELECT * FROM orderheader WHERE idUser = ?";
 
 		try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
 
@@ -92,7 +92,7 @@ public class OrderHandler {
 	}
 
 	public static OrderHeader getCustomerOrderHeader(String idOrder, String idCustomer) {
-		String query = "SELECT * FROM orderheader WHERE idOrder = ? AND userID = ?";
+		String query = "SELECT * FROM orderheader WHERE idOrder = ? AND idUser = ?";
 
 		try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
 
@@ -246,7 +246,7 @@ public class OrderHandler {
 			}
 
 			double newBalance = currentBalance - finalPrice;
-			String updateBalanceSQL = "UPDATE customers SET balance = ? WHERE customerID = ?";
+			String updateBalanceSQL = "UPDATE customers SET balance = ? WHERE idCustomer = ?";
 			try (PreparedStatement ps = conn.prepareStatement(updateBalanceSQL)) {
 				ps.setDouble(1, newBalance);
 				ps.setString(2, idCustomer);

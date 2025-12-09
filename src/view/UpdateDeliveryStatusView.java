@@ -87,7 +87,7 @@ public class UpdateDeliveryStatusView {
     }
 
     private void loadOrderData() {
-        List<Delivery> activeDeliveries = DeliveryHandler.getActiveDeliveriesByCourier(Users.id);
+        List<Delivery> activeDeliveries = DeliveryHandler.getActiveDeliveriesByCourier(Users.getInstance().getId());
         
         List<OrderHeader> courierOrders = new ArrayList<>();
         for (Delivery delivery : activeDeliveries) {
@@ -127,7 +127,7 @@ public class UpdateDeliveryStatusView {
 
         String result = DeliveryHandler.editDeliveryStatus(
             selectedOrder.getIdOrder(), 
-            Users.id, 
+            Users.getInstance().getId(), 
             newStatus
         ); 
 
