@@ -99,6 +99,8 @@ public class LoginView {
                    new AdminDashboardView(stage); 
                 } else if ("Customer".equals(role)) {
                     new CustomerDashboardView(stage);
+                } else if ("Courier".equals(role)) { 
+                    new CourierDashboardView(stage);
                 } else {
                     System.err.println("Error: Unknown role encountered: " + role);
                     new LoginView(stage); 

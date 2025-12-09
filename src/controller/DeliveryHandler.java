@@ -7,6 +7,29 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class DeliveryHandler {
+	public static List<Delivery> getActiveDeliveriesByCourier(String courierId) {
+        List<Delivery> deliveries = new ArrayList<>();
+        String query = "SELECT idOrder, courierID, deliveryStatus FROM delivery WHERE courierID = ? AND deliveryStatus != 'Delivered' AND deliveryStatus != 'Cancelled'";
+
+        try (Connection conn = Database.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+            
+            ps.setString(1, courierId);
+            
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    deliveries.add(new Delivery(
+                        rs.getString("idOrder"),
+                        rs.getString("courierID"),
+                        rs.getString("deliveryStatus")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return deliveries;
+    }
 	public static String assignCourierToOrder(String orderId, String courierId) {
         if (orderId == null || courierId == null || orderId.isEmpty() || courierId.isEmpty()) {
             return "Order ID and Courier ID cannot be empty.";
@@ -40,9 +63,14 @@ public class DeliveryHandler {
         }
     }
     
-    public static String editDeliveryStatus(String orderId, String courierId, String status) {
+	public static String editDeliveryStatus(String orderId, String courierId, String status) {
         if (orderId == null || courierId == null || status == null) {
             return "IDs and Status cannot be null.";
+        }
+
+        List<String> allowedStatuses = List.of("Pending", "In Progress", "Delivered");
+        if (!allowedStatuses.contains(status)) {
+            return "Invalid status selected. Must be one of: " + allowedStatuses;
         }
 
         String sql = "UPDATE delivery SET deliveryStatus = ? WHERE idOrder = ? AND courierID = ?";
@@ -57,6 +85,12 @@ public class DeliveryHandler {
             int rowsAffected = ps.executeUpdate();
 
             if (rowsAffected > 0) {
+                if (status.equals("Delivered")) {
+                    OrderHandler.editOrderHeaderStatus(orderId, "Completed");
+                } else if (status.equals("In Progress")) {
+                    OrderHandler.editOrderHeaderStatus(orderId, "In Delivery");
+                }
+                
                 return "SUCCESS";
             } else {
                 return "Delivery record not found.";
@@ -66,7 +100,6 @@ public class DeliveryHandler {
             return "Database error during status update: " + e.getMessage();
         }
     }
-
     public static String createDelivery(String idOrder) {
         String sql = "INSERT INTO delivery (idOrder, courierID, deliveryStatus) VALUES (?, NULL, 'Awaiting Assignment')";
         

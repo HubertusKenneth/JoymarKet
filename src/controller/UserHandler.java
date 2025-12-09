@@ -135,7 +135,8 @@ public class UserHandler {
                 Users.fullName = rs.getString("fullName");
                 Users.email = rs.getString("email");
                 Users.role = rs.getString("role");
-                
+                Users.phone = rs.getString("phone"); 
+                Users.address = rs.getString("address");
                 // Return TRUE to signal successful login and that Users is populated
                 return true; 
             }

@@ -66,9 +66,16 @@ public class CustomerDashboardView {
 
 		Tab profileTab = new Tab("Edit Profile");
 		profileTab.setClosable(false);
+		
+		StackPane profileContainer = new StackPane();
+        profileTab.setContent(profileContainer);
 
-		Label profileInfo = new Label("Edit Profile page is still empty.");
-		profileTab.setContent(new StackPane(profileInfo));
+        profileTab.setOnSelectionChanged(e -> {
+            if (profileTab.isSelected()) {
+                profileContainer.getChildren().clear();
+                profileContainer.getChildren().add(new EditProfileView().getView());
+            }
+        });
 
 		Tab productTab = new Tab("Products");
 		productTab.setClosable(false);
