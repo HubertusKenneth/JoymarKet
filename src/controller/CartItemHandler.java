@@ -7,7 +7,7 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class CartItemHandler {
-
+	//Mengambil seluruh item yang ada di cart customer berdasarkan idCustomer
 	public static ArrayList<CartItem> getCartItems(String idCustomer) {
 		ArrayList<CartItem> items = new ArrayList<>();
 
@@ -17,7 +17,8 @@ public class CartItemHandler {
 			PreparedStatement ps = conn.prepareStatement(query);
 			ps.setString(1, idCustomer);
 			ResultSet rs = ps.executeQuery();
-
+			
+			// Menambahkan semua hasil query ke list
 			while (rs.next()) {
 				items.add(new CartItem(rs.getString("idCustomer"), rs.getString("idProduct"), rs.getInt("count")));
 			}
@@ -27,13 +28,15 @@ public class CartItemHandler {
 
 		return items;
 	}
-
+	
+	// Menambahkan item baru ke dalam cart
 	public static String createCartItem(String idCustomer, String idProduct, int count) {
 		if (count <= 0) {
 			return "Quantity must be more than 0.";
 		}
 
 		try {
+			// Memeriksa apakah produk sudah ada di dalam cart customer
 			Connection conn = Database.getConnection();
 			String check = "SELECT * FROM cartitem WHERE idCustomer = ? AND idProduct = ?";
 			PreparedStatement psCheck = conn.prepareStatement(check);
@@ -44,7 +47,8 @@ public class CartItemHandler {
 			if (rs.next()) {
 				return "This product is already in your cart!";
 			}
-
+			
+			// Insert item ke cart
 			String insert = "INSERT INTO cartitem VALUES (?, ?, ?)";
 			PreparedStatement psInsert = conn.prepareStatement(insert);
 			psInsert.setString(1, idCustomer);
@@ -60,7 +64,8 @@ public class CartItemHandler {
 			return "Database error.";
 		}
 	}
-
+	
+	// Menghapus item dari cart
 	public static String deleteCartItem(String idCustomer, String idProduct) {
 		try {
 			Connection conn = Database.getConnection();
@@ -75,7 +80,8 @@ public class CartItemHandler {
 			return "Database error.";
 		}
 	}
-
+	
+	// Mengedit jumlah item pada cart
 	public static String editCartItem(String idCustomer, String idProduct, int count) {
 
 		if (count <= 0) {

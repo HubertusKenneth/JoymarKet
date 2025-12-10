@@ -23,7 +23,8 @@ public class ProductView {
 
 		Label title = new Label("Available Products");
 		title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-
+		
+		// Tabel produk yang tersedia
 		table = new TableView<>();
 		TableColumn<Product, String> idCol = new TableColumn<>("ID");
 		idCol.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getIdProduct()));
@@ -43,12 +44,15 @@ public class ProductView {
 
 		HBox controls = new HBox(8);
 		controls.setAlignment(Pos.CENTER_LEFT);
+		// Menginput quantity pembelian
 		TextField qtyField = new TextField();
 		qtyField.setPromptText("Quantity");
+		// Tombol menambahkan produk ke cart
 		Button addBtn = new Button("Add to Cart");
 
 		controls.getChildren().addAll(new Label("Qty:"), qtyField, addBtn);
-
+		
+		// Validasi ketika tombol cart ditekan
 		addBtn.setOnAction(e -> {
 			Product selected = table.getSelectionModel().getSelectedItem();
 			if (selected == null) {
@@ -79,7 +83,8 @@ public class ProductView {
 				info("Quantity cannot exceed available stock.");
 				return;
 			}
-
+			
+			 // Meenambah item ke cart database
 			String result = CartItemHandler.createCartItem(Users.getInstance().getId(), selected.getIdProduct(), qty);
 			if ("SUCCESS".equals(result)) {
 				info("Product added to cart.");

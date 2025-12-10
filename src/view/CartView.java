@@ -27,7 +27,8 @@ public class CartView {
 
 		Label title = new Label("Your Cart");
 		title.setStyle("-fx-font-size: 16px; -fx-font-weight: bold;");
-
+		
+		// Tabel item yang ada di cart
 		table = new TableView<>();
 		TableColumn<CartItem, String> productIdCol = new TableColumn<>("Product ID");
 		productIdCol
@@ -53,14 +54,16 @@ public class CartView {
 		Button delBtn = new Button("Remove");
 
 		controls.getChildren().addAll(new Label("Qty:"), qtyField, editBtn, delBtn);
-
+		
+		// Tombol edit quantity
 		editBtn.setOnAction(e -> {
 			CartItem sel = table.getSelectionModel().getSelectedItem();
+			// Validasi harus ada item yang dipilih untuk melakukan edit
 			if (sel == null) {
 				info("Select an item first.");
 				return;
 			}
-
+			// Validasi quantity
 			String input = qtyField.getText().trim();
 			if (input.isEmpty()) {
 				info("Quantity must be filled.");
@@ -79,7 +82,8 @@ public class CartView {
 				info("Quantity must be at least 1.");
 				return;
 			}
-
+			
+			// Memeriksa stock produk
 			Product prod = ProductHandler.getProduct(sel.getIdProduct());
 			if (prod == null) {
 				info("Product not found.");
@@ -90,7 +94,8 @@ public class CartView {
 				info("Quantity cannot exceed available stock.");
 				return;
 			}
-
+			
+			// Update quantity di cart
 			String res = CartItemHandler.editCartItem(Users.getInstance().getId(), sel.getIdProduct(), qty);
 			if ("SUCCESS".equals(res)) {
 				info("Cart updated.");
@@ -98,7 +103,8 @@ public class CartView {
 			} else
 				info(res);
 		});
-
+		
+		// Tombol remove item dari cart
 		delBtn.setOnAction(e -> {
 			CartItem sel = table.getSelectionModel().getSelectedItem();
 			if (sel == null) {
@@ -119,10 +125,12 @@ public class CartView {
 		promoField.setPromptText("Enter promo code (optional)");
 		Button checkoutBtn = new Button("Checkout");
 		checkoutBox.getChildren().addAll(new Label("Promo Code:"), promoField, checkoutBtn);
-
+		
+		// Tombol checkout
 		checkoutBtn.setOnAction(e -> {
 		    String promoCode = promoField.getText().trim();
-
+		    
+		 // Validasi untuk kode promo
 		    if (!promoCode.isEmpty()) {
 		        Promo promo = PromoHandler.getPromo(promoCode);
 
@@ -134,7 +142,7 @@ public class CartView {
 		        info("Promo Applied: " + promo.getHeadline() + 
 		             " (" + promo.getDiscountPercentage() + "% OFF)");
 		    }
-
+		    // Proses Checkout
 		    String result = OrderHandler.checkout(Users.getInstance().getId(), promoCode);
 
 		    if ("SUCCESS".equals(result)) {
