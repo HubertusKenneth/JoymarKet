@@ -15,6 +15,4 @@ public class Admin extends User {
 	public void setEmergencyContact(String emergencyContact) {
 		this.emergencyContact = emergencyContact;
 	}
-    
-    
 }

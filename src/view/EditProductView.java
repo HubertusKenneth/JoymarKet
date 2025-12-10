@@ -15,10 +15,15 @@ import javafx.scene.paint.Color;
 
 public class EditProductView {
 
+	// VBox utama yang akan dikembalikan oleh getView()
     private final VBox view;
+    // TableView untuk menampilkan daftar produk
     private final TableView<Product> productTable = new TableView<>();
+    // TextField untuk input stok baru
     private final TextField stockField = new TextField();
+    // Label untuk menampilkan pesan error atau sukses
     private final Label messageLabel = new Label("");
+    // Objek produk yang sedang dipilih di tabel
     private Product selectedProduct = null;
 
     public VBox getView() {
@@ -33,6 +38,7 @@ public class EditProductView {
     private VBox createProductManagementView() {
 
         TableColumn<Product, String> idCol = new TableColumn<>("ID");
+        // Menyambungkan kolom dengan properti 'idProduct' dari objek Product
         idCol.setCellValueFactory(new PropertyValueFactory<>("idProduct"));
         idCol.setPrefWidth(80);
 
@@ -50,6 +56,7 @@ public class EditProductView {
 
         productTable.getColumns().addAll(idCol, nameCol, priceCol, stockCol);
 
+        // Menambahkan listener untuk mendeteksi perubahan produk yang dipilih.
         productTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             if (newSel != null) {
                 selectedProduct = newSel;
@@ -67,7 +74,7 @@ public class EditProductView {
 
         Button updateBtn = new Button("Update Stock");
         updateBtn.setStyle("-fx-background-color: #007bff; -fx-text-fill: white;");
-
+        // VBox untuk menampung form edit
         VBox editForm = new VBox(10);
         editForm.setPadding(new Insets(20));
         editForm.setStyle("-fx-border-color: #ccc; -fx-border-radius: 5;");
@@ -75,22 +82,27 @@ public class EditProductView {
         editForm.setMaxWidth(250);
         editForm.getChildren().addAll(formTitle, stockLbl, stockField, updateBtn, messageLabel);
 
+        // HBox untuk menempatkan productTable dan editForm secara horizontal
         HBox mainContent = new HBox(20);
         mainContent.setPadding(new Insets(20));
         mainContent.getChildren().addAll(productTable, editForm);
 
+        // Mengatur agar tabel produk mengambil ruang horizontal yang tersedia
         HBox.setHgrow(productTable, Priority.ALWAYS);
 
         VBox root = new VBox(10);
         root.getChildren().add(mainContent);
 
+        // Menetapkan aksi untuk tombol update
         updateBtn.setOnAction(e -> handleUpdateStock());
 
         return root;
     }
 
     private void loadProductData() {
+    	// Memanggil ProductHandler untuk mendapatkan List produk
         List<Product> products = ProductHandler.getAllProducts();
+        // Mengkonversi List ke ObservableList yang dibutuhkan oleh TableView
         ObservableList<Product> data = FXCollections.observableArrayList(products);
         productTable.setItems(data);
     }
@@ -111,6 +123,7 @@ public class EditProductView {
         }
 
         int newStock;
+        // Validasi: memastikan input stok adalah bilangan bulat valid
         try {
             newStock = Integer.parseInt(stockText);
         } catch (NumberFormatException ex) {
@@ -119,11 +132,14 @@ public class EditProductView {
             return;
         }
 
+        // Memanggil ProductHandler untuk melakukan pembaruan stok
         String result = ProductHandler.editProductStock(selectedProduct.getIdProduct(), newStock);
 
+        // Memberikan feedback berdasarkan hasil dari handler
         if (result.equals("SUCCESS")) {
             messageLabel.setText("Stock updated successfully!");
             messageLabel.setTextFill(Color.GREEN);
+            // Reload data untuk menampilkan perubahan di tabel
             loadProductData();
         } else {
             messageLabel.setText("Update Failed: " + result);

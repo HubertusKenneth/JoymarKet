@@ -19,6 +19,7 @@ public class LoginView {
         gp.setVgap(8);
         gp.setPadding(new Insets(15));
 
+        // Komponen UI
         Label title = new Label("JoymarKet");
         title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
@@ -35,24 +36,30 @@ public class LoginView {
         Button registerBtn = new Button("Register");
         Button loginBtn = new Button("Login");
 
-        gp.add(title, 0, 0, 2, 1);
+        gp.add(title, 0, 0, 2, 1); // Judul (Kolom 0, Baris 0, mencakup 2 kolom)
 
+        // Field untuk email (Baris 1 & 2)
         gp.add(emailLbl, 0, 1);
         gp.add(emailField, 1, 1);
         gp.add(emailError, 1, 2);
 
+        // Field untuk Password (Baris 3 & 4)
         gp.add(passLbl, 0, 3);
         gp.add(passField, 1, 3);
         gp.add(passError, 1, 4);
 
+        // Tombol (Baris 5)
         gp.add(registerBtn, 0, 5);
         gp.add(loginBtn, 1, 5);
 
+        // Utility
+        // Runnable untuk membersihkan pesan error
         Runnable clearErrors = () -> {
             emailError.setText("");
             passError.setText("");
         };
 
+        // Aksi ketika button login diclick
         loginBtn.setOnAction(e -> {
             clearErrors.run();
             boolean valid = true;
@@ -60,31 +67,38 @@ public class LoginView {
             String password = passField.getText().trim();
 
             if (!valid) {
-                return;
+                return; // Jika validasi gagal, hentikan proses
             }
+            
+            // Memanggil controller untuk memproses login
             boolean success = UserHandler.login(email, password); 
 
             if (success) {
+            	// Login sukses: Arahkan ke dashboard berdasarkan peran
                 String role = Users.getInstance().getRole();  
                 if ("Admin".equals(role)) {
+                	// Membuat instance AdminDashboardView baru dan mengganti Scene Stage
                    new AdminDashboardView(stage); 
                 } else if ("Customer".equals(role)) {
                     new CustomerDashboardView(stage);
                 } else if ("Courier".equals(role)) { 
                     new CourierDashboardView(stage);
-                } else {
+                } else { // role tidak dikenal
                     System.err.println("Error: Unknown role encountered: " + role);
                     new LoginView(stage); 
                 }
-            } else {
+            } else { // Login gagal
                 passError.setText("Incorrect email or password.");
             }
         });
+        
+        // Mengalihkan ke tampilan Register
         registerBtn.setOnAction(e -> {
             new RegisterView(stage);
         });
 
         stage.setTitle("JoymarKet - Login");
+        // Membuat Scene baru dengan ukuran 400x300
         stage.setScene(new Scene(gp, 400, 300));
         stage.show();
     }

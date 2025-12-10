@@ -15,15 +15,19 @@ import utils.Database;
 
 public class OrderHandler {
 
+	// Metode helper untuk memetakan (map) ResultSet menjadi objek OrderHeader. Memastikan konversi tipe data yang benar (misalnya Timestamp ke LocalDateTime).
 	private static OrderHeader mapOrderHeader(ResultSet rs) throws SQLException {
 		return new OrderHeader(rs.getString("idOrder"), rs.getString("idCustomer"), rs.getString("idPromo"),
 				rs.getString("status"),
+				// Konversi java.sql.Timestamp ke java.time.LocalDateTime
 				rs.getTimestamp("orderedAt") != null ? rs.getTimestamp("orderedAt").toLocalDateTime() : null,
 				rs.getDouble("totalAmount"));
 	}
 
+	// Mengambil daftar semua pesanan yang status pengirimannya ('deliveryStatus') adalah 'Awaiting Assignment', menggunakan JOIN dengan tabel 'delivery' untuk memfilter status.
 	public static List<OrderHeader> getOrdersAwaitingAssignment() {
 		List<OrderHeader> orders = new ArrayList<>();
+		// Query JOIN untuk mendapatkan OrderHeader yang memiliki Delivery dengan status 'Awaiting Assignment'
 		String query = "SELECT oh.* FROM orderheader oh JOIN delivery d ON oh.idOrder = d.idOrder WHERE d.deliveryStatus = 'Awaiting Assignment'";
 
 		try (Connection conn = Database.getConnection();
@@ -39,8 +43,10 @@ public class OrderHandler {
 		return orders;
 	}
 
+	// Mengambil semua record OrderHeader dari database.
 	public static List<OrderHeader> getAllOrders() {
 		List<OrderHeader> orders = new ArrayList<>();
+		// Mengambil daftar pesanan yang dibuat oleh pelanggan
 		String query = "SELECT * FROM orderheader";
 
 		try (Connection conn = Database.getConnection();

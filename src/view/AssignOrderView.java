@@ -28,14 +28,16 @@ public class AssignOrderView {
     }
 
     public AssignOrderView() {
-        // Fetches available couriers from the database (Fulfills Fill out the delivery form prerequisite)
+    	// Mengambil daftar kurir yang tersedia dari database saat inisialisasi
         this.availableCouriers = CourierHandler.getAllCouriers(); 
         this.view = createOrderAssignmentView();
-        loadOrderData(); // Fetches available orders (Fulfills Fetch order list)
+        loadOrderData(); // Memuat daftar pesanan yang statusnya 'Awaiting Assignment'
+        // Mengisi ComboBox kurir
         populateCourierComboBox();
     }
 
     private VBox createOrderAssignmentView() {
+    	// --- Kolom Tabel Order ---
         TableColumn<OrderHeader, String> idCol = new TableColumn<>("ID Order");
         idCol.setCellValueFactory(new PropertyValueFactory<>("idOrder"));
         idCol.setPrefWidth(80);
@@ -54,6 +56,7 @@ public class AssignOrderView {
 
         orderTable.getSelectionModel().selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
             selectedOrder = newSelection;
+            // Bersihkan pilihan kurir saat pesanan baru dipilih
             courierComboBox.getSelectionModel().clearSelection();
             if (newSelection != null) {
                 messageLabel.setText("Selected Order: " + newSelection.getIdOrder() + " (Status: " + newSelection.getStatus() + ")");
@@ -79,16 +82,19 @@ public class AssignOrderView {
         HBox mainContent = new HBox(20);
         mainContent.setPadding(new Insets(20));
         mainContent.getChildren().addAll(orderTable, assignForm);
+        // Memastikan tabel mengambil ruang sisa yang tersedia
         HBox.setHgrow(orderTable, Priority.ALWAYS);
 
         VBox root = new VBox(10, mainContent);
         
+        // Menetapkan event handler untuk tombol penugasan
         assignBtn.setOnAction(e -> handleAssignCourier());
         
         return root;
     }
 
     private void loadOrderData() {
+    	// Memanggil OrderHandler untuk mendapatkan data yang difilter
         List<OrderHeader> orders = OrderHandler.getOrdersAwaitingAssignment();
         ObservableList<OrderHeader> data = FXCollections.observableArrayList(orders);
         orderTable.setItems(data);
@@ -97,7 +103,7 @@ public class AssignOrderView {
             orderTable.setPlaceholder(new Label("No available orders requiring assignment."));
         }
     }
-    
+    // Mengisi ComboBox dengan kurir yang tersedia, menggunakan format "Nama Lengkap (ID Kurir)".
     private void populateCourierComboBox() {
         courierComboBox.getItems().clear();
         if (availableCouriers != null) {
@@ -108,27 +114,33 @@ public class AssignOrderView {
     }
 
     private void handleAssignCourier() {
+    	// Pesanan harus dipilih
         if (selectedOrder == null) {
             messageLabel.setText("Error: Please select an order first.");
             messageLabel.setTextFill(Color.RED);
             return;
         }
+        // Kurir harus dipilih
         if (courierComboBox.getSelectionModel().isEmpty()) {
             messageLabel.setText("Error: Please select a courier.");
             messageLabel.setTextFill(Color.RED);
             return;
         }
 
+        // Extract CourierID dari string ComboBox (misal "John Doe (C001)" -> "C001")        
         String selectedString = courierComboBox.getSelectionModel().getSelectedItem();
         String courierId = selectedString.substring(selectedString.lastIndexOf("(") + 1, selectedString.lastIndexOf(")"));
 
+        // Memanggil DeliveryHandler untuk penugasan
         String result = DeliveryHandler.assignCourierToOrder(selectedOrder.getIdOrder(), courierId); 
 
+        // Feedback dan reload data jika berhasil
         if (result.equals("SUCCESS")) {
             messageLabel.setText("SUCCESS! Courier " + courierId + " assigned to Order " + selectedOrder.getIdOrder());
             messageLabel.setTextFill(Color.GREEN);
             loadOrderData(); 
         } else {
+        	// Error message jika gagal
             messageLabel.setText("Assignment Failed: " + result);
             messageLabel.setTextFill(Color.RED);
         }

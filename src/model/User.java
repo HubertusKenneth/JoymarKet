@@ -22,4 +22,11 @@ public class User {
     public String getUserID() {
         return idUser;
     }
+    
+    public void editProfile(String fullName, String password, String phone, String address) {
+        this.fullName = fullName;
+        this.password = password;
+        this.phone = phone;
+        this.address = address;
+    }    
 }

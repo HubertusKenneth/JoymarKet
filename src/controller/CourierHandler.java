@@ -6,8 +6,12 @@ import model.Courier;
 import utils.Database;
 
 public class CourierHandler {
-	public static ArrayList<Courier> getAllCouriers() { // Method getAllCouriers() dari diagram
+	
+	// Mengambil semua data Kurir (termasuk detail pengguna dan kendaraan) dari database.
+	public static ArrayList<Courier> getAllCouriers() { 
         ArrayList<Courier> courierList = new ArrayList<>();
+        
+        // Menggabungkan tabel 'users' (u) dan 'couriers' (c) berdasarkan idUser yang sama dan memfilter hasil hanya untuk pengguna yang memiliki role 'Courier'.
         String query = "SELECT u.*, c.vehicleType, c.vehiclePlate " +
                 "FROM users u JOIN couriers c ON u.idUser = c.idUser " +
                 "WHERE u.role = 'Courier'";
@@ -17,6 +21,7 @@ public class CourierHandler {
              ResultSet rs = pstmt.executeQuery()) {
 
             while (rs.next()) {
+            	// Membuat objek Courier baru dengan menggabungkan field dari kedua tabel
             	Courier courier = new Courier(
                         rs.getString("idUser"),
                         rs.getString("fullName"),
@@ -24,8 +29,8 @@ public class CourierHandler {
                         rs.getString("password"),
                         rs.getString("phone"),
                         rs.getString("address"),
-                        rs.getString("vehicleType"),
-                        rs.getString("vehiclePlate")
+                        rs.getString("vehicleType"), // Dari tabel 'couriers'
+                        rs.getString("vehiclePlate") // Dari tabel 'couriers'
                 );
                 courierList.add(courier);
             }
@@ -35,7 +40,10 @@ public class CourierHandler {
         return courierList;
     }
 	
+	// Mengambil detail Kurir spesifik berdasarkan ID Kurir.
 	public Courier getCourier(String idCourier) {
+		
+		// Query ini hanya mengambil data dari tabel 'couriers'
         String query = "SELECT * FROM couriers WHERE idUser = ?";
         
         try (Connection conn = Database.getConnection();
@@ -63,11 +71,13 @@ public class CourierHandler {
         return null; 
     }
 	
+	// Menugaskan Kurir ke Pesanan.
 	public static String assignCourierToOrder(String orderId, String courierId) {
         if (orderId == null || courierId == null || orderId.isEmpty() || courierId.isEmpty()) {
             return "Order ID and Courier ID cannot be empty.";
         }
         
+        // Query untuk update courierID di tabel delivery, memastikan tidak menugaskan pesanan yang sudah selesai/batal
         String sql = "UPDATE delivery SET courierID = ?, deliveryStatus = 'Assigned' WHERE idOrder = ? AND deliveryStatus != 'Delivered' AND deliveryStatus != 'Cancelled'";
 
         try (Connection conn = Database.getConnection();
