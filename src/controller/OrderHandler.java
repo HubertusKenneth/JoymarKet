@@ -130,14 +130,16 @@ public class OrderHandler {
 			return "Database error: " + e.getMessage();
 		}
 	}
-
+	
+	// Membuat order header baru
 	public static String createOrderHeader(String idCustomer, String idPromo, double totalAmount) {
 		try (Connection conn = Database.getConnection()) {
 			if (conn == null) {
 				System.out.println("Database connection failed!");
 				return null;
 			}
-
+			
+			// Mengambil idOrder terakhir untuk generate ID baru dengan format 0xxx
 			String lastIdQuery = "SELECT idOrder FROM orderheader ORDER BY idOrder DESC LIMIT 1";
 			PreparedStatement psId = conn.prepareStatement(lastIdQuery);
 			ResultSet rsId = psId.executeQuery();
@@ -151,7 +153,8 @@ public class OrderHandler {
 					System.out.println("Warning: last order ID format invalid, default to O001");
 				}
 			}
-
+			
+			// Insert data order header baru
 			String insert = "INSERT INTO orderheader (idOrder, idCustomer, idPromo, status, orderedAt, totalAmount) VALUES (?, ?, ?, ?, NOW(), ?)";
 			PreparedStatement ps = conn.prepareStatement(insert);
 			ps.setString(1, idOrder);
@@ -182,9 +185,11 @@ public class OrderHandler {
 			return null;
 		}
 	}
-
+	
+	// Menyimpan detail produk yang dibeli ke dalam tabel orderdetail
 	public static boolean createOrderDetail(String idOrder, String idProduct, int qty) {
 		try (Connection conn = Database.getConnection()) {
+			// Insert setiap produk dari cart ke orderdetail
 			String insert = "INSERT INTO orderdetail (idOrder, idProduct, quantity) VALUES (?, ?, ?)";
 			PreparedStatement ps = conn.prepareStatement(insert);
 			ps.setString(1, idOrder);
@@ -197,14 +202,17 @@ public class OrderHandler {
 		}
 		return false;
 	}
-
+	
+	// Menjalankan seluruh proses checkout
 	public static String checkout(String idCustomer, String promoCode) {
 		try (Connection conn = Database.getConnection()) {
+			// Mengambil semua item dalam cart, jika cart kosong return message
 			ArrayList<CartItem> cartItems = CartItemHandler.getCartItems(idCustomer);
 			if (cartItems.isEmpty()) {
 				return "Cart is empty.";
 			}
-
+			
+			// Menghitung total harga sebelum diskon
 			double totalPrice = 0;
 			for (CartItem item : cartItems) {
 				Product product = ProductHandler.getProduct(item.getIdProduct());
@@ -212,7 +220,8 @@ public class OrderHandler {
 					return "Product " + item.getIdProduct() + " not found.";
 				totalPrice += product.getPrice() * item.getCount();
 			}
-
+			
+			// Menghitung diskon jika promo valid
 			double discount = 0;
 			if (promoCode != null && !promoCode.isEmpty()) {
 				Promo promo = PromoHandler.getPromo(promoCode);
@@ -223,16 +232,19 @@ public class OrderHandler {
 				discount = totalPrice * (discountPercentage / 100.0);
 			}
 			double finalPrice = totalPrice - discount;
-
+			
+			// Memeriksa apakah saldo cukup
 			double currentBalance = CustomerHandler.getBalance(idCustomer);
 			if (currentBalance < finalPrice) {
 				return "Insufficient balance.";
 			}
-
+			
+			// Membuat order header
 			String idOrder = createOrderHeader(idCustomer, promoCode, finalPrice);
 			if (idOrder == null)
 				return "Failed to create order.";
-
+			
+			// Insert detail order dan update stock
 			for (CartItem item : cartItems) {
 				boolean detailCreated = createOrderDetail(idOrder, item.getIdProduct(), item.getCount());
 				if (!detailCreated)
@@ -244,7 +256,8 @@ public class OrderHandler {
 				if (!stockResult.equals("SUCCESS"))
 					return "Failed to update stock for " + item.getIdProduct();
 			}
-
+			
+			// Mengurangi saldo customer
 			double newBalance = currentBalance - finalPrice;
 			String updateBalanceSQL = "UPDATE customers SET balance = ? WHERE idCustomer = ?";
 			try (PreparedStatement ps = conn.prepareStatement(updateBalanceSQL)) {
@@ -252,11 +265,13 @@ public class OrderHandler {
 				ps.setString(2, idCustomer);
 				ps.executeUpdate();
 			}
-
+			
+			// Menghapus item dari cart setelah checkout
 			for (CartItem item : cartItems) {
 				CartItemHandler.deleteCartItem(idCustomer, item.getIdProduct());
 			}
-
+			
+			// Membuat delivery untuk order ini
 			String deliveryResult = DeliveryHandler.createDelivery(idOrder);
 			if (!deliveryResult.equals("SUCCESS")) {
 				return "Failed to create delivery record.";
