@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import model.CartItem;
+import model.OrderDetail;
 import model.OrderHeader;
 import model.Product;
 import model.Promo;
@@ -65,8 +66,9 @@ public class OrderHandler {
 	// Mengambil daftar pesanan berdasarkan ID Customer tertentu.
 	public static List<OrderHeader> getCustomerOrders(String idCustomer) {
 		List<OrderHeader> orders = new ArrayList<>();
-		// Filter berdasarkan idUser (idCustomer)
-		String query = "SELECT * FROM orderheader WHERE idUser = ?";
+		// Filter berdasarkan(idCustomer)
+	    String query = "SELECT * FROM orderheader WHERE idCustomer = ?";
+
 
 		try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
 
@@ -299,5 +301,75 @@ public class OrderHandler {
 			return "Database error: " + e.getMessage();
 		}
 	}
+	
+	public static List<OrderDetail> getOrderDetail(String idOrder) {
+	    List<OrderDetail> details = new ArrayList<>();
+
+	    // Query menggunakan parameterized statement untuk mencegah SQL Injection.
+	    String query = "SELECT * FROM orderdetail WHERE idOrder = ?";
+
+	    try (Connection conn = Database.getConnection();
+	         PreparedStatement ps = conn.prepareStatement(query)) {
+	        ps.setString(1, idOrder); 
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	        	// Membuat objek OrderDetail dari data baris tabel dan memasukkannya ke list.
+	            while (rs.next()) {
+	                details.add(new OrderDetail(
+	                    rs.getString("idOrder"),
+	                    rs.getString("idProduct"),
+	                    rs.getInt("quantity")
+	                ));
+	            }
+	        }
+
+	        //Menampilkan error jika terjadi masalah pada DB.
+	    } catch (SQLException e) {
+	        e.printStackTrace(); 
+	    }
+
+	    return details; 
+	}
+
+	
+	public static List<OrderDetail> getCustomerOrderDetail(String idCustomer, String idOrder) {
+	    List<OrderDetail> details = new ArrayList<>();
+
+	    // Query untuk menggabungkan orderdetail dan orderheader untuk memastikan order benar-benar milik customer yang login.
+	    String query =
+	        "SELECT od.* FROM orderdetail od " +
+	        "JOIN orderheader oh ON od.idOrder = oh.idOrder " +
+	        "WHERE oh.idCustomer = ? AND od.idOrder = ?";
+
+	    try (Connection conn = Database.getConnection();
+	         PreparedStatement ps = conn.prepareStatement(query)) {
+
+	    	// Parameter pertama untuk memfilter order sesuai pemilik customer.
+	        ps.setString(1, idCustomer); 
+
+	        // Parameter kedua memastikan hanya detail untuk order tertentu yang diambil.
+	        ps.setString(2, idOrder);     
+
+	        try (ResultSet rs = ps.executeQuery()) {
+
+	        	// Membuat instance OrderDetail dari data database lalu menambahkannya ke list.
+	            while (rs.next()) {
+	                details.add(new OrderDetail(
+	                    rs.getString("idOrder"),
+	                    rs.getString("idProduct"),
+	                    rs.getInt("quantity")
+	                ));
+	            }
+	        }
+
+	        // Menampilkan error jika terjadi kegagalan query
+	    } catch (SQLException e) {
+	        e.printStackTrace(); 
+	    }
+
+	    return details; 
+	}
+
+
 
 }

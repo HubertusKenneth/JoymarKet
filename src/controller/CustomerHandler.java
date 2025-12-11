@@ -94,31 +94,40 @@ public class CustomerHandler {
     }
     
     private static String generateCustomerId() {
-		// Query untuk mendapatkan ID Customer terbesar saat ini
-		String query = "SELECT idUser FROM users WHERE idUser LIKE 'C%' ORDER BY idUser DESC LIMIT 1";
-		try {
-			PreparedStatement ps = Database.getConnection().prepareStatement(query);
-			ResultSet rs = ps.executeQuery();
 
-			if (rs.next()) {
-				String lastId = rs.getString("idUser");
-				// Mengambil bagian numerik dan menambah 1
-				int num = Integer.parseInt(lastId.substring(1)) + 1;
-				// Mengembalikan format ID baru dengan padding nol (C001, C002, dst.)
-				return String.format("C%03d", num);
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-            // Jika terjadi error (misalnya NumberFormatException karena ID rusak), 
-            // kita akan memulai dari C004 (sehingga next ID adalah C005 jika C004 sudah ada)
-            return "C004";
-		}
-        
-		// Jika tidak ada data customer SAMA SEKALI (rs.next() false), 
-		// ID pertama yang akan dihasilkan adalah C004.
-        // ID user berikutnya (setelah C004 di-insert) akan menjadi C005.
-		return "C004"; 
-	}
+        // Query Mengambil idUser terakhir yang memiliki role Customer.
+        String query = "SELECT idUser FROM users WHERE role = 'Customer' ORDER BY idUser DESC LIMIT 1";
+
+        try {
+            // Menyiapkan statement untuk menjalankan query.
+            PreparedStatement ps = Database.getConnection().prepareStatement(query);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                // Mengambil ID terakhir milik customer.
+                String lastId = rs.getString("idUser");
+
+                // Memastikan karakter kedua ID adalah angka (misal C001).
+                if (lastId.length() > 1 && Character.isDigit(lastId.charAt(1))) {
+                    int num = Integer.parseInt(lastId.substring(1));
+                    num++;
+
+                    // Mengembalikan ID baru dengan format Cxxx.
+                    return "C" + String.format("%03d", num);
+                }
+            }
+        } catch (Exception e) {
+            // Jika terjadi kesalahan, tampilkan error dan kembalikan ID awal.
+            e.printStackTrace();
+            return "C001";
+        }
+
+        // Jika belum ada customer sama sekali, ID pertama adalah C001.
+        return "C001";
+    }
+
+
     
     public static String register(String fullName, String email, String password, String confirmPassword, String phone,
 			String address) {
