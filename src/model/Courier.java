@@ -26,8 +26,4 @@ public class Courier extends User{
 	public void setVehiclePlate(String vehiclePlate) {
 		this.vehiclePlate = vehiclePlate;
 	}
-	
-	public String getFullName() {
-		return fullName;
-	}
 }

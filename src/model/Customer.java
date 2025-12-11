@@ -11,15 +11,4 @@ public class Customer extends User {
     public double getBalance() {
         return balance;
     }
-    
-    public boolean topUpBalance(double amount) {
-        if (amount > 0) {
-            this.balance += amount;
-            System.out.println("Top up berhasil. Saldo baru: " + this.balance);
-            return true;
-        } else {
-            System.out.println("Jumlah top up harus positif.");
-            return false;
-        }
-    }
 }

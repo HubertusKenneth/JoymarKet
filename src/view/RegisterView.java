@@ -129,7 +129,7 @@ public class RegisterView {
             if (!valid) return; // Hentikan proses jika validasi gagal
 
             // Panggil Handler untuk Registrasi
-            String result = UserHandler.register(name, email, pass, conf, phone, address);
+            String result = CustomerHandler.register(name, email, pass, conf, phone, address);
 
             if (result.equals("SUCCESS")) {
                 new Alert(Alert.AlertType.INFORMATION, "Registration successful. Please log in.").show();
