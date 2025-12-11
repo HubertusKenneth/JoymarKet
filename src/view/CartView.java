@@ -30,6 +30,7 @@ public class CartView {
 		
 		// Tabel item yang ada di cart
 		table = new TableView<>();
+		table.setPlaceholder(new Label("No Cart Item Available"));
 		TableColumn<CartItem, String> productIdCol = new TableColumn<>("Product ID");
 		productIdCol
 				.setCellValueFactory(d -> new javafx.beans.property.SimpleStringProperty(d.getValue().getIdProduct()));

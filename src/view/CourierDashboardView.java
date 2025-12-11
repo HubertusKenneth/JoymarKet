@@ -35,7 +35,7 @@ public class CourierDashboardView {
         TabPane tabPane = new TabPane();
         tabPane.setStyle("-fx-background-color: white;");
 
-        Tab statusTab = new Tab("Update Delivery Status");
+        Tab statusTab = new Tab("Deliveries");
         statusTab.setClosable(false);
 
         StackPane statusContainer = new StackPane();

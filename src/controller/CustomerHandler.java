@@ -14,7 +14,7 @@ public class CustomerHandler {
             Long.parseLong(amountStr); 
         } catch (NumberFormatException e) {
             // Jika NumberFormatException terjadi, berarti string mengandung karakter non-digit.
-            return "Phone must be numeric";
+            return "Amount must be numeric";
         }
 
         double amount = Double.parseDouble(amountStr);
