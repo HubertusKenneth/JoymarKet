@@ -24,9 +24,15 @@ public class UserHandler {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+            // Jika terjadi error (misalnya NumberFormatException karena ID rusak), 
+            // kita akan memulai dari C004 (sehingga next ID adalah C005 jika C004 sudah ada)
+            return "C004";
 		}
-		// Jika tidak ada data customer, mulai dari C001
-		return "C005";
+        
+		// Jika tidak ada data customer SAMA SEKALI (rs.next() false), 
+		// ID pertama yang akan dihasilkan adalah C004.
+        // ID user berikutnya (setelah C004 di-insert) akan menjadi C005.
+		return "C004"; 
 	}
 
 	public static String register(String fullName, String email, String password, String confirmPassword, String phone,

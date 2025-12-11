@@ -62,8 +62,10 @@ public class OrderHandler {
 		return orders;
 	}
 
+	// Mengambil daftar pesanan berdasarkan ID Customer tertentu.
 	public static List<OrderHeader> getCustomerOrders(String idCustomer) {
 		List<OrderHeader> orders = new ArrayList<>();
+		// Filter berdasarkan idUser (idCustomer)
 		String query = "SELECT * FROM orderheader WHERE idUser = ?";
 
 		try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
@@ -80,6 +82,7 @@ public class OrderHandler {
 		return orders;
 	}
 
+	// Mengambil satu objek OrderHeader berdasarkan idOrder-nya.
 	public static OrderHeader getOrderHeader(String idOrder) {
 		String query = "SELECT * FROM orderheader WHERE idOrder = ?";
 
@@ -97,36 +100,42 @@ public class OrderHandler {
 		return null;
 	}
 
-	public static OrderHeader getCustomerOrderHeader(String idOrder, String idCustomer) {
-		String query = "SELECT * FROM orderheader WHERE idOrder = ? AND idUser = ?";
+	public static OrderHeader getCustomerOrderHeader(String idCustomer) {
+		// Memfilter berdasarkan ID Customer, dan mengurutkan berdasarkan waktu (orderedAt) secara DESC, lalu ambil LIMIT 1 (pesanan terbaru).
+		String query = "SELECT * FROM orderheader WHERE idCustomer = ? ORDER BY orderedAt DESC LIMIT 1";
 
-		try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
+	    try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(query)) {
 
-			ps.setString(1, idOrder);
-			ps.setString(2, idCustomer);
-			try (ResultSet rs = ps.executeQuery()) {
-				if (rs.next()) {
-					return mapOrderHeader(rs);
-				}
-			}
-		} catch (SQLException e) {
-			e.printStackTrace();
-		}
-		return null;
+	        ps.setString(1, idCustomer);
+	        try (ResultSet rs = ps.executeQuery()) {
+	            if (rs.next()) {
+	            	return mapOrderHeader(rs);
+	            }
+	        }
+	    } catch (SQLException e) {
+	    	System.err.println("Error for customer: " + idCustomer);
+	        e.printStackTrace();
+	    }
+	    return null;
 	}
 
+	// Mengubah status pesanan (OrderHeader) berdasarkan idOrder.
 	public static String editOrderHeaderStatus(String idOrder, String status) {
+		// Memeriksa apakah ID Order atau Status yang dimasukkan adalah null.
 		if (idOrder == null || status == null)
 			return "Order ID and status cannot be null.";
 
+		// Query UPDATE untuk mengubah kolom 'status' di tabel 'orderheader' berdasarkan 'idOrder' yang spesifik.
 		String sql = "UPDATE orderheader SET status = ? WHERE idOrder = ?";
 
+		// Memastikan Connection dan PreparedStatement tertutup secara otomatis (menghemat resource).
 		try (Connection conn = Database.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
+			// Set parameter ke dalam PreparedStatement
 			ps.setString(1, status);
 			ps.setString(2, idOrder);
 
-			if (ps.executeUpdate() > 0) {
+			if (ps.executeUpdate() > 0) { // Cek apakah ada baris yang terpengaruh
 				return "SUCCESS";
 			} else {
 				return "Order not found or update failed.";
